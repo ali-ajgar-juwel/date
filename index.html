@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Go On A Date?</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff99cc, #ffb3d1);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ব্যাকগ্রাউন্ডের চার কোণায় বড় বড় অপাসিটি কমানো হার্ট */
+        .bg-heart {
+            position: absolute;
+            font-size: 120px;
+            color: rgba(255, 255, 255, 0.25);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .top-left { top: -20px; left: -20px; transform: rotate(-20deg); }
+        .top-right { top: -20px; right: -20px; transform: rotate(20deg); }
+        .bottom-left { bottom: -20px; left: -20px; transform: rotate(20deg); }
+        .bottom-right { bottom: -20px; right: -20px; transform: rotate(-10deg); }
+
+        .container {
+            background-color: #ffffff;
+            padding: 35px 25px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* লাভ স্টিকার */
+        .sticker {
+            font-size: 45px;
+            margin-bottom: 10px;
+            animation: floatSticker 2s infinite alternate;
+        }
+
+        @keyframes floatSticker {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        h1, p {
+            color: #ff3385;
+            font-size: 22px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .buttons {
+            position: relative;
+            margin-top: 20px;
+            min-height: 120px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.1s ease;
+        }
+
+        .yes-btn {
+            background-color: #ff3385;
+            color: white;
+            position: absolute;
+            left: 15%;
+            top: 20px;
+        }
+
+        .no-btn {
+            background-color: #6c757d;
+            color: white;
+            position: absolute;
+            right: 15%;
+            top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #date-selection {
+            margin-top: 10px;
+        }
+
+        input[type="date"] {
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: 2px solid #ffb3d1;
+            margin-bottom: 10px;
+            width: 85%;
+            outline: none;
+            text-align: center;
+        }
+
+        /* লাল রঙের ওয়ার্নিং টেক্সট স্টাইল */
+        #error-msg {
+            color: #ff0033;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            min-height: 20px;
+        }
+
+        /* সাবমিট ও ক্যানসেল বাটন পাশাপাশি */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            min-height: 70px;
+        }
+
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+            position: absolute;
+            left: 10%;
+            top: 10px;
+        }
+
+        .cancel-btn {
+            background-color: #dc3545;
+            color: white;
+            position: absolute;
+            right: 10%;
+            top: 10px;
+        }
+
+        .message-text {
+            font-size: 18px;
+            color: #007bff;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ব্যাকগ্রাউন্ডের চার কোণায় ফেইডেড হার্ট -->
+    <div class="bg-heart top-left">❤️</div>
+    <div class="bg-heart top-right">💖</div>
+    <div class="bg-heart bottom-left">💖</div>
+    <div class="bg-heart bottom-right">❤️</div>
+
+    <div class="container">
+        <!-- প্রথম পেজ: প্রস্তাব -->
+        <div id="proposal-page">
+            <div class="sticker">💖 🧸 💖</div>
+            <h1>চলো কোথাও ঘুরতে যাই পাখি, wanna go somewhere for a date? </h1>
+            <div class="buttons">
+                <button class="yes-btn" id="yes-button" onclick="jumpButton('yes-button')">Yes</button>
+                <button class="no-btn" id="no-button" onclick="handleNoClick()">No</button>
+            </div>
+        </div>
+
+        <!-- দ্বিতীয় পেজ: No তে ক্লিক করার পর আসবে -->
+        <div id="date-selection" class="hidden">
+            <!-- রাগী ইমোজি স্টিকার -->
+            <div class="sticker" id="angry-sticker">😾 💢 😤</div>
+            <p class="message-text">কেন যাবা না? ঘুরতে তোমাকে যেতেই হবে! কবে যাবে সিলেক্ট করো 😒</p>
+            <input type="date" id="date-picker">
+            <!-- লাল রঙের ওয়ার্নিং মেসেজ দেখানোর জায়গা -->
+            <div id="error-msg"></div>
+            
+            <div class="action-buttons">
+                <button class="submit-btn" id="submit-button" onclick="handleSubmitClick()">Submit</button>
+                <button class="cancel-btn" id="cancel-btn" onclick="handleCancelClick()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- তৃতীয় পেজ: Cancel এ ক্লিক করার পর আসবে -->
+        <div id="final-message" class="hidden">
+            <div class="sticker">🥰 🛑 🥰</div>
+            <p class="message-text">You chose a great decision. আমারও মুড নাই ঘুরতে যাওয়ার। </p>
+            <p style="color: #666; font-size: 16px;">ঠিক আছে, বাই!</p>
+        </div>
+    </div>
+
+    <script>
+        // বাটন র্যান্ডমলি সরানোর ফাংশন
+        function jumpButton(btnId) {
+            const btn = document.getElementById(btnId);
+            const randomX = Math.floor(Math.random() * 220) - 110;
+            const randomY = Math.floor(Math.random() * 100) - 50;
+            btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        // No তে ক্লিক করলে ডেট সিলেকশন পেজে যাবে
+        function handleNoClick() {
+            document.getElementById('proposal-page').classList.add('hidden');
+            document.getElementById('date-selection').classList.remove('hidden');
+        }
+
+        // Submit বাটনে ক্লিক করলে চেক করবে ডেট দেওয়া হয়েছে কি না
+        function handleSubmitClick() {
+            const datePicker = document.getElementById('date-picker');
+            const errorMsg = document.getElementById('error-msg');
+            
+            // যদি ডেট সিলেক্ট করা না থাকে
+            if (datePicker.value === "") {
+                errorMsg.innerText = "আগে ডেট সিলেক্ট করো, তারপর সাবমিট করো! ";
+            } else {
+                // ডেট সিলেক্ট করার পরও সাবমিট কাজ করবে না, ওয়ার্নিং বদলাবে এবং বাটন লাফাবে
+                errorMsg.innerText = "ডেট সিলেক্ট করলেই কি মাফ পেয়ে যাবা? সাবমিট হবে না";
+                jumpButton('submit-button');
+            }
+        }
+
+        // Cancel এ ক্লিক করলে ফাইনাল মেসেজ দেখাবে
+        function handleCancelClick() {
+            document.getElementById('date-selection').classList.add('hidden');
+            document.getElementById('final-message').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
